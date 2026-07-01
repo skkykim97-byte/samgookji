@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>나와 닮은 삼국지 인물은? | 롯데백화점</title>
+    <meta name="description" content="가을, 전쟁의 계절 — 7가지 질문으로 알아보는 나의 삼국지 장수 카드">
+    <meta property="og:title" content="나와 닮은 삼국지 인물은?">
+    <meta property="og:description" content="롯데백화점 가을 이벤트 — 삼국지 성격 테스트">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- BGM -->
+    <button class="bgm-toggle" id="bgmToggle" onclick="toggleBGM()" aria-label="배경음악 토글">
+        <span id="bgmIcon">🔇</span>
+    </button>
+    <audio id="bgm" loop preload="auto">
+        <source src="bgm.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Falling leaves canvas -->
+    <canvas id="leafCanvas"></canvas>
+
+    <div class="container">
+        <!-- ========== INTRO ========== -->
+        <div class="screen active" id="intro">
+            <div class="intro-content">
+                <div class="event-badge">LOTTE DEPARTMENT STORE</div>
+                <div class="season-text">秋 — 전쟁의 계절이 돌아왔다</div>
+                <h1 class="intro-title">
+                    <span class="title-main">나와 닮은<br>삼국지 인물은?</span>
+                </h1>
+                <p class="intro-sub">七問으로 정해지는 당신의 운명</p>
+                <div class="intro-heroes">
+                    <div class="hero-icon">⚔️</div>
+                    <div class="hero-icon">🐉</div>
+                    <div class="hero-icon">🏹</div>
+                    <div class="hero-icon">👑</div>
+                    <div class="hero-icon">🪶</div>
+                </div>
+                <button class="btn-start" onclick="startQuiz()">
+                    <span>운명을 확인하라</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+                <p class="intro-footer">17명의 영웅이 기다리고 있다</p>
+            </div>
+        </div>
+
+        <!-- ========== QUESTION ========== -->
+        <div class="screen" id="question">
+            <div class="q-header">
+                <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                <div class="progress-label" id="progressText">一 / 七</div>
+            </div>
+            <div class="question-card" id="questionCard">
+                <div class="q-number" id="qNumber">第一問</div>
+                <div class="q-text" id="qText"></div>
+                <div class="q-options" id="qOptions"></div>
+            </div>
+        </div>
+
+        <!-- ========== LOADING ========== -->
+        <div class="screen" id="loading">
+            <div class="loading-wrap">
+                <div class="loading-seal">
+                    <div class="seal-spin"></div>
+                    <span class="seal-char">命</span>
+                </div>
+                <p class="loading-main">봉인을 해제하는 중...</p>
+                <p class="loading-sub">삼국의 영웅 중 당신의 분신을 찾고 있습니다</p>
+            </div>
+        </div>
+
+        <!-- ========== RESULT ========== -->
+        <div class="screen" id="result">
+            <div class="result-intro-text">당신의 삼국지 장수 카드</div>
+
+            <!-- Card flip container -->
+            <div class="card-flip-container" id="cardFlip">
+                <div class="card-flip-inner" id="cardFlipInner">
+                    <!-- Card Back -->
+                    <div class="card-back">
+                        <div class="card-back-design">
+                            <div class="back-pattern"></div>
+                            <div class="back-text">三國志</div>
+                            <div class="back-sub">LOTTE</div>
+                        </div>
+                    </div>
+                    <!-- Card Front -->
+                    <div class="card-front" id="cardFront">
+                        <div class="card-inner">
+                            <div class="card-grade" id="cardGrade">SSR</div>
+                            <div class="card-kingdom" id="cardKingdom">魏</div>
+                            <div class="card-portrait">
+                                <div class="portrait-glow" id="portraitGlow"></div>
+                                <div class="portrait-emoji" id="portraitEmoji">👑</div>
+                            </div>
+                            <div class="card-name" id="cardName">조조</div>
+                            <div class="card-title" id="cardTitle">난세의 간웅</div>
+                            <div class="card-role" id="cardRole">대장군</div>
+                            <div class="card-radar" id="cardRadar">
+                                <canvas id="radarCanvas" width="200" height="200"></canvas>
+                            </div>
+                            <div class="card-tags" id="cardTags"></div>
+                            <div class="card-desc" id="cardDesc"></div>
+                            <div class="card-relations">
+                                <div class="relation-item" id="relationBest">
+                                    <span class="relation-label">💕 찰떡궁합</span>
+                                    <span class="relation-name" id="bestMatch"></span>
+                                </div>
+                                <div class="relation-item" id="relationRival">
+                                    <span class="relation-label">⚔️ 라이벌</span>
+                                    <span class="relation-name" id="rivalMatch"></span>
+                                </div>
+                            </div>
+                            <div class="card-power">
+                                <span class="power-label">전투력</span>
+                                <span class="power-value" id="powerValue">92</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-actions" id="resultActions">
+                <button class="btn-save" onclick="downloadCard()">📸 장수 카드 저장하기</button>
+                <button class="btn-retry" onclick="retry()">⟳ 다시 점괘 보기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden capture card for image download -->
+    <div class="capture-wrapper" id="captureWrapper">
+        <div class="capture-card" id="captureCard">
+            <div class="cap-inner">
+                <div class="cap-top">
+                    <span class="cap-event">롯데백화점 | 가을 삼국지 이벤트</span>
+                    <span class="cap-grade" id="capGrade">SSR</span>
+                </div>
+                <div class="cap-kingdom" id="capKingdom">魏</div>
+                <div class="cap-emoji" id="capEmoji">👑</div>
+                <div class="cap-name" id="capName">조조</div>
+                <div class="cap-title" id="capTitle">난세의 간웅</div>
+                <div class="cap-role" id="capRole">대장군</div>
+                <div class="cap-tags" id="capTags"></div>
+                <canvas id="capRadar" width="180" height="180"></canvas>
+                <div class="cap-relations">
+                    <span class="cap-rel" id="capBest">💕 찰떡: 순욱</span>
+                    <span class="cap-rel" id="capRival">⚔️ 라이벌: 유비</span>
+                </div>
+                <div class="cap-power">전투력 <strong id="capPower">92</strong></div>
+                <div class="cap-footer">나와 닮은 삼국지 인물은? ⚔️</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ink splash overlay -->
+    <div class="ink-splash" id="inkSplash"></div>
+
+    <script src="game.js"></script>
+</body>
+</html>
